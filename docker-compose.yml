@@ -1,0 +1,13 @@
+services:
+  telegram-notifier:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tg_periodic_notifier
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./tasks.json:/app/tasks.json:ro
+      - .:/app/data
+

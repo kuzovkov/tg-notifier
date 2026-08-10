@@ -1,0 +1,26 @@
+{
+  "daily_water_plants_2026-08-10": {
+    "task_id": "daily_water_plants",
+    "date": "2026-08-10",
+    "done": true,
+    "last_sent": "2026-08-10T12:10:38.796131",
+    "last_message_id": 2,
+    "done_at": "2026-08-10T12:11:14.145337"
+  },
+  "weekly_review_2026-08-10": {
+    "task_id": "weekly_review",
+    "date": "2026-08-10",
+    "done": true,
+    "last_sent": "2026-08-10T12:15:38.788565",
+    "last_message_id": 3,
+    "done_at": "2026-08-10T12:23:28.278943"
+  },
+  "monthly_report_2026-08-10": {
+    "task_id": "monthly_report",
+    "date": "2026-08-10",
+    "done": true,
+    "last_sent": "2026-08-10T12:20:38.787090",
+    "last_message_id": 4,
+    "done_at": "2026-08-10T12:23:34.309309"
+  }
+}

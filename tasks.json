@@ -1,0 +1,30 @@
+[
+  {
+    "id": "daily_water_plants",
+    "title": "Water household plants",
+    "period_type": "day",
+    "date": "*",
+    "time": "12:10"
+  },
+  {
+    "id": "weekly_review",
+    "title": "Weekly Planning & Review",
+    "period_type": "week",
+    "date": "1",
+    "time": "12:15"
+  },
+  {
+    "id": "monthly_report",
+    "title": "Submit monthly financial report",
+    "period_type": "month",
+    "date": "10",
+    "time": "12:20"
+  },
+  {
+    "id": "yearly_tax",
+    "title": "Prepare annual tax returns",
+    "period_type": "year",
+    "date": "08-10",
+    "time": "12:25"
+  }
+]
