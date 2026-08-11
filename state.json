@@ -22,5 +22,13 @@
     "last_sent": "2026-08-10T12:20:38.787090",
     "last_message_id": 4,
     "done_at": "2026-08-10T12:23:34.309309"
+  },
+  "yearly_tax_2026-08-10": {
+    "task_id": "yearly_tax",
+    "date": "2026-08-10",
+    "done": true,
+    "last_sent": "2026-08-10T12:25:38.790792",
+    "last_message_id": 5,
+    "done_at": "2026-08-10T12:25:59.553952"
   }
 }
