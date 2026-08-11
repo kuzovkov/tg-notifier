@@ -75,6 +75,11 @@ Python Telegram Bot for periodic task notifications with Docker support, Proxy s
 
 ## Deployment
 
+### Create `tasks.json` file, edit as you need
+```bash
+cp tasks.test.json tasks.json
+``` 
+
 ### Deploy using Docker Compose:
 ```bash
 docker compose up -d --build
