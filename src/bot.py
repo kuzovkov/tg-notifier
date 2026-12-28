@@ -130,27 +130,57 @@ async def check_and_notify_tasks(context: ContextTypes.DEFAULT_TYPE):
 
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Handles 'Done' button clicks from notification inline keyboards."""
+    """Handles 'Done' button clicks from notification inline keyboards.
+
+    Persistence happens *before* any Telegram API call: ``query.answer()``
+    can raise (PoolTimeout/TimedOut/BadRequest for an expired query, slow
+    proxy, ...), and if it runs first the handler aborts and the task is
+    never marked as done. Answering and editing the message are
+    best-effort UI feedback only.
+    """
     query = update.callback_query
-    await query.answer()
+    data = query.data or ""
 
-    data = query.data
-    if data and data.startswith("done:"):
+    if data.startswith("done:"):
         state_key = data.split("done:", 1)[1]
+        task_state = app_state.get(state_key)
 
-        if state_key in app_state:
-            app_state[state_key]["done"] = True
-            app_state[state_key]["done_at"] = datetime.now().isoformat()
-            save_state(STATE_FILE, app_state)
+        if task_state is None:
+            logger.warning(
+                "Done clicked for unknown state_key %r (callback id %s); "
+                "nothing to mark", state_key, getattr(query, "id", None),
+            )
+        elif task_state.get("done"):
+            logger.info("Done already recorded for state_key %r", state_key)
+        else:
+            task_state["done"] = True
+            task_state["done_at"] = datetime.now().isoformat()
+            if not save_state(STATE_FILE, app_state):
+                logger.error(
+                    "Failed to persist done state for state_key %r", state_key
+                )
+            else:
+                logger.info("Marked task as done: %s", state_key)
 
-        # Update Telegram message to reflect completion
+    try:
+        await query.answer()
+    except Exception as e:
+        logger.warning("Failed to answer callback query %r: %s",
+                       getattr(query, "id", None), e)
+
+    if data.startswith("done:"):
         try:
             await query.edit_message_text(
                 text=f"{query.message.text}\n\n✅ *STATUS:* Marked as Done!",
                 parse_mode="Markdown",
             )
         except Exception as e:
-            logger.error(f"Failed to edit message upon completion: {e}")
+            logger.warning("Failed to edit message upon completion: %s", e)
+
+
+async def error_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Log unhandled handler errors instead of silently dropping them."""
+    logger.exception("Unhandled error in handler", exc_info=context.error)
 
 
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -185,15 +215,23 @@ def main():
 
         builder.proxy(proxy_address).get_updates_proxy(proxy_address)
 
-    # Increase network request timeout to handle proxy handshake latency
+    # Increase network request timeout to handle proxy handshake latency.
+    # get_updates uses a separate HTTPXRequest, so its timeouts/pool must be
+    # set explicitly: get_updates_read_timeout must exceed the long-poll
+    # timeout (30s) and get_updates_pool_timeout must allow the cleanup
+    # request to wait for the previous long-poll connection to be freed
+    # instead of failing with PoolTimeout on shutdown.
     builder.connect_timeout(30.0).read_timeout(30.0).write_timeout(30.0).pool_timeout(30.0)
+    builder.get_updates_connect_timeout(30.0).get_updates_read_timeout(60.0)
+    builder.get_updates_write_timeout(30.0).get_updates_pool_timeout(30.0)
+    builder.connection_pool_size(32).get_updates_connection_pool_size(1)
 
     app = builder.build()
-
 
     # Add Command & Callback handlers
     app.add_handler(CommandHandler("start", start_command))
     app.add_handler(CallbackQueryHandler(button_handler))
+    app.add_error_handler(error_handler)
 
     # Job Queue for scheduled checks
     job_queue = app.job_queue
